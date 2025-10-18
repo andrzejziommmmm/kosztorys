@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CostChecker 2025 — AI do sprawdzania kosztorysów</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6 bg-gray-100">
+  <h1 class="text-4xl font-bold text-gray-800 mb-4">🏗️ CostChecker AI 2025</h1>
+  <p class="text-gray-600 mb-6">Automatyczna analiza kosztorysów z OCR i AI</p>
+  <input id="quoteFile" type="file" class="border p-2 mb-3" accept="application/pdf,image/*" />
+  <input id="pricesFile" type="file" class="border p-2 mb-3" accept="text/csv" />
+  <button id="checkBtn" class="bg-blue-600 text-white px-4 py-2 rounded">Sprawdź</button>
+  <pre id="output" class="mt-6 bg-white p-4 rounded shadow w-full max-w-2xl"></pre>
+<script>
+document.getElementById('checkBtn').onclick = async () => {
+  const quote = document.getElementById('quoteFile').files[0];
+  const prices = document.getElementById('pricesFile').files[0];
+  if(!quote || !prices) return alert('Dodaj pliki!');
+  const form = new FormData();
+  form.append('quote', quote);
+  form.append('prices', prices);
+  const res = await fetch('http://localhost:3000/api/check', { method: 'POST', body: form });
+  const data = await res.json();
+  document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+};
+</script>
+</body>
+</html>
